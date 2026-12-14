@@ -55,7 +55,7 @@ async def reset_user_memory(user_id: str = "demo-trader"):
     from src.quant.user_memory import get_customer_memory
 
     mem = get_customer_memory()
-    mem.update_profile_field(user_id, "favorite_tickers", ["TATAMOTORS", "RELIANCE", "TCS"])
+    mem.update_profile_field(user_id, "favorite_tickers", ["HDFCBANK", "RELIANCE", "TCS"])
     mem.update_profile_field(user_id, "risk_profile", "Moderate / Balanced Growth")
     mem.update_profile_field(user_id, "trading_style", "Swing Breakout & Quality Delivery")
     mem.update_profile_field(user_id, "max_portfolio_loss_pct", 15.0)

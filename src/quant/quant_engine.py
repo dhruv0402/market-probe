@@ -13,6 +13,7 @@ from src.quant.mpt_service import compute_efficient_frontier
 from src.quant.tax_service import calculate_tax_loss_harvesting
 from src.backend.deep_quant_copilot import get_deep_quant_copilot
 from src.quant.user_memory import get_customer_memory
+from src.quant.live_context import format_live_context_for_prompt
 
 async def process_copilot_query(message: str, user_id: str = "demo-trader") -> Dict[str, Any]:
     """
@@ -71,8 +72,11 @@ async def process_copilot_query(message: str, user_id: str = "demo-trader") -> D
             "customer_profile": profile
         }
 
-    # 4. Context Assembly with Long-Term Customer Memory
+    # 4. Context Assembly with Long-Term Customer Memory & Live Market/Portfolio Context
+    live_ctx = format_live_context_for_prompt(user_id)
     context_str = f"{memory_context}\n\n"
+    if live_ctx:
+        context_str += f"Live Market & Portfolio Context:\n{live_ctx}\n\n"
     if context_chunks:
         context_str += "Verified Knowledge & Transcript Context:\n" + "\n".join([f"- {c['topic']}: {c['content']}" for c in context_chunks])
 

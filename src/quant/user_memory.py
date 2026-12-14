@@ -28,7 +28,7 @@ def _init_memory_tables():
             risk_profile TEXT DEFAULT 'Moderate / Balanced Growth',
             trading_style TEXT DEFAULT 'Swing Breakout & Quality Delivery',
             max_portfolio_loss_pct REAL DEFAULT 15.0,
-            favorite_tickers TEXT DEFAULT '["TATAMOTORS", "RELIANCE", "TCS"]',
+            favorite_tickers TEXT DEFAULT '["HDFCBANK", "RELIANCE", "TCS"]',
             favorite_creators TEXT DEFAULT '[]',
             frequently_asked_topics TEXT DEFAULT '["Swing Breakouts", "Tax Loss Harvesting", "MPT Frontier"]',
             capital_bracket TEXT DEFAULT '₹5L - ₹25L',

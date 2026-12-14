@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   Activity, PlayCircle, LogOut, Search, ShieldCheck, Trophy,
   Calculator, CheckCircle2, BookOpen, Rss, Play, Loader2,
@@ -9,11 +9,11 @@ import {
   Share2, Terminal
 } from 'lucide-react';
 import Tour from './Tour.jsx';
-import FinBotDesk from './FinBotDesk.jsx';
-import FinBotDrawer from './FinBotDrawer.jsx';
-import AIHedgeFundTerminal from './AIHedgeFundTerminal.jsx';
-import AIEvalHarnessView from './AIEvalHarnessView.jsx';
-import InsiderClusterRadar from './InsiderClusterRadar.jsx';
+const FinBotDesk = lazy(() => import('./FinBotDesk.jsx'));
+const FinBotDrawer = lazy(() => import('./FinBotDrawer.jsx'));
+const AIHedgeFundTerminal = lazy(() => import('./AIHedgeFundTerminal.jsx'));
+const AIEvalHarnessView = lazy(() => import('./AIEvalHarnessView.jsx'));
+const InsiderClusterRadar = lazy(() => import('./InsiderClusterRadar.jsx'));
 import { api } from './lib/apiClient.js';
 import { LiveTape, OAuthModal, TerminalStatusIndicator } from './views/ChromeAndModals.jsx';
 import LandingPage from './views/LandingPage.jsx';
@@ -334,6 +334,7 @@ export default function MarketProbeApp() {
         className="mp-main"
         style={tab === 'TERMINAL' ? { maxWidth: '100%', padding: 0, margin: 0 } : undefined}
       >
+        <Suspense fallback={<div style={{ padding: 24, opacity: 0.7 }}>Loading module...</div>}>
         {tab === 'FEED' && (
           <Feed
             data={feed}
@@ -360,6 +361,7 @@ export default function MarketProbeApp() {
         {tab === 'DATASET' && <Dataset onAuditInCouncil={openInQuantCouncil} />}
         {tab === 'BILLING' && <BillingComponent user={user} onUserUpdate={(u) => setUser(u)} />}
         {tab === 'HOW' && <How startTour={startTour} />}
+        </Suspense>
       </main>
 
       {/* Persistent Statutory SEBI Non-Advisory Disclosure Bar */}

@@ -10,12 +10,13 @@ export default function FinBotDrawer({ isOpen, onClose, onNavigateTab }) {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      text: 'MarketProbe Copilot (FinBot Quant Engine) active. Ask any question regarding stock tip audits, influencer credibility, MPT portfolio weights, or Indian Section 112A tax harvesting.',
+      text: 'MarketProbe Copilot (FinBot Quant Engine) active. Ask about **today’s market pulse**, **your portfolio & watchlist**, stock tip audits, MPT weights, or Indian Section 112A tax harvesting.',
       node: 'gemini-3.8-flash-router',
       action_chips: [
-        { type: 'NAVIGATE_TAB', label: 'Explore Live Feed', tab: 'FEED' },
+        { type: 'ASK_PROMPT', label: 'Daily Market Pulse', prompt: 'Give me today’s live Indian market pulse (Nifty, Sensex, Bank Nifty) and the latest audited calls.' },
+        { type: 'ASK_PROMPT', label: 'Review My Portfolio', prompt: 'Review my watchlist and saved calls, and suggest MPT risk-adjusted weights.' },
         { type: 'NAVIGATE_TAB', label: 'Open P&L Simulator', tab: 'SIMULATOR' },
-        { type: 'NAVIGATE_TAB', label: 'View Model Rigor', tab: 'EVAL' }
+        { type: 'NAVIGATE_TAB', label: 'Explore Live Feed', tab: 'FEED' }
       ]
     }
   ]);
@@ -37,6 +38,8 @@ export default function FinBotDrawer({ isOpen, onClose, onNavigateTab }) {
       onNavigateTab(chip.tab);
     } else if (chip.type === 'OPTIMIZE_PORTFOLIO') {
       setInput(`Optimize MPT weights for ${chip.tickers.join(', ')} with 6.5% risk-free rate`);
+    } else if (chip.type === 'ASK_PROMPT' && chip.prompt) {
+      setInput(chip.prompt);
     }
   };
 

@@ -146,7 +146,8 @@ def run_tests():
     print(f"  ✅ GET /metrics -> 200 OK (Prometheus metrics scraped, Latency header: {met_res.headers.get('X-Response-Time-Ms')}ms)")
 
     # 7b. SaaS Auth & JWT Issuance
-    login_res = client.post("/api/auth/login", json={"email": "demo@marketprobe.in", "password": "demo123"})
+    client.post("/api/auth/register", json={"name": "E2E Tester", "email": "e2e_test@marketprobe.in", "password": "MarketProbe2026!"})
+    login_res = client.post("/api/auth/login", json={"email": "e2e_test@marketprobe.in", "password": "MarketProbe2026!"})
     assert login_res.status_code == 200
     auth_data = login_res.json()
     token = auth_data.get("access_token")

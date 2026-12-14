@@ -1130,19 +1130,20 @@ def get_portfolio_simulation(
     returns[sell_mask & miss_mask] = (entries[sell_mask & miss_mask] - stoplosses[sell_mask & miss_mask]) / entries[sell_mask & miss_mask]
     returns[sell_mask & ~hit_mask & ~miss_mask] = -0.010
 
-    # Guard against corrupted extreme single-trade outliers
-    returns = np.clip(returns, -0.35, 0.55)
+    # Guard against corrupted extreme single-trade outliers and deduct 20 bps STT/slippage
+    returns = np.clip(returns, -0.20, 0.30)
+    net_returns = returns - 0.002
 
-    # Sequential compounding with position sizing
+    # Fixed-notional / drawdown-aware sizing (prevents unrealistic exponential overflow)
     cap_curve = np.zeros(n + 1)
     cap_curve[0] = initial_capital
     running_cap = initial_capital
     trade_pnls = np.zeros(n)
 
     for i in range(n):
-        alloc = running_cap * position_pct
-        pnl = alloc * returns[i]
-        running_cap += pnl
+        alloc = min(max(running_cap, 0.0), initial_capital) * position_pct
+        pnl = alloc * net_returns[i]
+        running_cap = max(0.0, running_cap + pnl)
         cap_curve[i + 1] = running_cap
         trade_pnls[i] = pnl
 
@@ -1151,8 +1152,8 @@ def get_portfolio_simulation(
     drawdowns = (peaks - cap_curve) / (peaks + 1e-5) * 100
     max_dd = float(np.max(drawdowns))
 
-    wins = int(np.sum(returns >= 0))
-    losses = int(np.sum(returns < 0))
+    wins = int(np.sum(net_returns >= 0))
+    losses = int(np.sum(net_returns < 0))
     total_tr = wins + losses
     win_rate = round((wins / max(1, total_tr)) * 100, 1)
 
@@ -1690,6 +1691,13 @@ from fastapi.responses import FileResponse
 
 FRONTEND_DIST = os.path.join(BASE_DIR, "frontend", "dist")
 if os.path.exists(FRONTEND_DIST):
+    @app.middleware("http")
+    async def add_static_cache_headers(request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/assets/"):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
     app.mount("/assets", StaticFiles(directory=os.path.join(FRONTEND_DIST, "assets")), name="assets")
 
     @app.get("/{full_path:path}")

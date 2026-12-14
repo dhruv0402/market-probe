@@ -34,10 +34,11 @@ def run_backtest_engine():
     # Identify unique tickers
     unique_tickers = list(set(c[1] for c in open_calls if c[1] and (c[1].endswith('.NS') or c[1].startswith('^'))))
     
+    SYMBOL_ALIASES = {"TATAMOTORS.NS": "TMPV.NS"}
     price_cache = {}
     for sym in unique_tickers:
         try:
-            t = yf.Ticker(sym)
+            t = yf.Ticker(SYMBOL_ALIASES.get(sym, sym))
             df = t.history(period="1mo")
             if not df.empty and len(df) >= 2:
                 price_cache[sym] = df
