@@ -98,7 +98,14 @@ async def process_copilot_query(message: str, user_id: str = "demo-trader") -> D
     response_text, provider_used = await orchestrator.execute_generation(prompt, system_instruction=system_instruction)
 
     if not response_text:
-        if context_chunks:
+        if any(g in msg_low for g in ["hi", "hello", "hey", "wassup", "sup", "yo"]):
+            response_text = (
+                f"Hey! I'm **FinBot**, your MarketProbe Quant Copilot.\n\n"
+                f"{live_ctx if live_ctx else 'Ask me about today’s live NSE/BSE market pulse, your watchlist & portfolio, or paste any trade tip to audit.'}"
+            )
+        elif live_ctx:
+            response_text = f"### Live Market & Portfolio Snapshot\n{live_ctx}"
+        elif context_chunks:
             response_text = context_chunks[0]["content"]
         else:
             response_text = f"MarketProbe Quant Desk: Recognizing your {profile.get('trading_style', 'swing')} preference on {', '.join(profile.get('favorite_tickers', ['stocks'])[:3])}, you can stress-test active allocations on the Market Radar and P&L Simulator."
