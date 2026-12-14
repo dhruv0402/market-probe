@@ -676,7 +676,7 @@ def get_home_feed(min_conviction: float = Query(0.0, description="Filter by mini
     # Trending Stocks
     cur.execute('''
         SELECT 
-            ticker, company_name, COUNT(*) as total_mentions,
+            ticker, MAX(company_name) as company_name, COUNT(*) as total_mentions,
             SUM(CASE WHEN action = 'BUY' THEN 1 ELSE 0 END) as buy_count,
             SUM(CASE WHEN action = 'SELL' THEN 1 ELSE 0 END) as sell_count,
             AVG(entry_price) as avg_price, AVG(target_price) as avg_target,
