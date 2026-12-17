@@ -101,6 +101,11 @@ class FinancialGuardrailEngine:
         # Enforce SEBI non-advisory boundary: neutralize direct order execution commands
         response_text = re.sub(r"(?i)\b(execute long|execute short|buy immediately|strong buy now)\b", "historically analyzed scenario", response_text)
 
+        # Scrub any accidentally echoed PII or API secrets from model output
+        response_text = cls.sanitize_and_mask_pii(response_text)
+        response_text = re.sub(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", "[MASKED_EMAIL]", response_text)
+        response_text = re.sub(r"\b(?:gsk_[A-Za-z0-9]{20,}|AIza[A-Za-z0-9_-]{20,})\b", "[MASKED_KEY]", response_text)
+
         if disclaimer_needed or "not a SEBI-registered" not in response_text:
             response_text += (
                 "\n\n*SEBI Non-Advisory Disclosure: Empirical analytics & historical simulation only. "

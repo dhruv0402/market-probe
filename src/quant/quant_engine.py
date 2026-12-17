@@ -47,7 +47,26 @@ async def process_copilot_query(message: str, user_id: str = "demo-trader") -> D
             mem.add_interaction(user_id, "assistant", audit_res["reply"])
             return audit_res
 
-    # 2. Database Action Cycle
+    # 2. Deterministic MPT Portfolio Optimization Fast-Path ($0 LLM cost)
+    if any(w in msg_low for w in ["mpt", "efficient frontier", "optimize portfolio", "sharpe"]):
+        mpt = compute_efficient_frontier()
+        ms = mpt.get("max_sharpe_portfolio", {})
+        mv = mpt.get("min_variance_portfolio", {})
+        reply = (
+            f"### Markowitz MPT Efficient Frontier\n"
+            f"- **Max Sharpe Portfolio:** Return `{ms.get('expected_return_pct', 0)}%` | Volatility `{ms.get('volatility_pct', 0)}%` | Sharpe `{ms.get('sharpe_ratio', 0)}`\n"
+            f"- **Min Variance Portfolio:** Return `{mv.get('expected_return_pct', 0)}%` | Volatility `{mv.get('volatility_pct', 0)}%` | Sharpe `{mv.get('sharpe_ratio', 0)}`\n"
+            f"- **Weights (Max Sharpe):** {ms.get('weights', {})}"
+        )
+        final_reply = FinancialGuardrailEngine.check_output_guardrails(reply)
+        mem.add_interaction(user_id, "assistant", final_reply)
+        return {
+            "reply": final_reply,
+            "source_node": "finbot-mpt-deterministic",
+            "action_chips": [{"type": "NAVIGATE_TAB", "label": "Open P&L Simulator", "tab": "SIMULATOR"}],
+        }
+
+    # 3. Database Action Cycle
     from src.backend.copilot_actions import execute_copilot_tool_cycle
     tool_res = execute_copilot_tool_cycle(message, user_id="usr_demo" if user_id == "demo-trader" else user_id)
     if tool_res:
@@ -93,9 +112,11 @@ async def process_copilot_query(message: str, user_id: str = "demo-trader") -> D
     )
     prompt = f"{context_str}\n{history_str}\n\nUser Question: {sanitized}\nProvide an institutional, personalized quantitative answer (under 130 words):"
 
-    # 5. Multi-Node Generation
+    # 5. Multi-Node Generation (capped max_tokens for FinOps cost control)
     orchestrator = get_orchestrator()
-    response_text, provider_used = await orchestrator.execute_generation(prompt, system_instruction=system_instruction)
+    response_text, provider_used = await orchestrator.execute_generation(
+        prompt, system_instruction=system_instruction, max_tokens=512, temperature=0.15
+    )
 
     if not response_text:
         if any(g in msg_low for g in ["hi", "hello", "hey", "wassup", "sup", "yo"]):
