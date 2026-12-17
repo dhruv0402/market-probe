@@ -129,7 +129,7 @@ export default function FinBotDrawer({ isOpen, onClose, onNavigateTab }) {
               <span style={{ fontSize: '13px', fontWeight: 700, color: '#f8fafc', letterSpacing: '0.02em' }}>FINBOT COPILOT</span>
               <span style={{ fontSize: '9px', background: 'rgba(34, 197, 94, 0.15)', color: '#4ade80', padding: '1px 5px', borderRadius: '2px', fontWeight: 600 }}>LIVE</span>
             </div>
-            <div style={{ fontSize: '10px', color: '#64748b' }}>CMD+K • Autonomous Quant Actions • Live Ledger</div>
+            <div style={{ fontSize: '10px', color: '#64748b' }}>Live Market &amp; Portfolio Assistant</div>
           </div>
         </div>
 
@@ -214,7 +214,7 @@ export default function FinBotDrawer({ isOpen, onClose, onNavigateTab }) {
             </div>
             {m.node && (
               <div style={{ fontSize: '9px', color: '#64748b', marginTop: '4px', fontFamily: 'monospace' }}>
-                Engine: <span style={{ color: '#38bdf8' }}>{m.node}</span>
+                Source: <span style={{ color: '#38bdf8' }}>MarketProbe Quant Desk</span>
               </div>
             )}
           </div>

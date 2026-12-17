@@ -133,11 +133,11 @@ export default function FinBotDesk({ onNavigateTab }) {
               <div className="flex items-center gap-2">
                 <span className="font-bold text-sm text-white tracking-tight">FinBot Knowledge Engine</span>
                 <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                  544 VECTORS LIVE
+                  LIVE MARKET INTELLIGENCE
                 </span>
               </div>
               <div className="text-[11px] text-slate-400">
-                FAISS Vector RAG • {totalRecs.toLocaleString('en-IN')} Audited NSE Calls • 51 Tracked Advisors
+                {totalRecs.toLocaleString('en-IN')} Audited NSE Calls • 51 Tracked Advisors
               </div>
             </div>
           </div>
@@ -195,7 +195,7 @@ export default function FinBotDesk({ onNavigateTab }) {
               </div>
               {m.node && (
                 <div className="text-[10px] text-slate-500 font-mono mt-1">
-                  Engine: <span className="text-sky-400">{m.node}</span>
+                  Source: <span className="text-sky-400">MarketProbe Quant Desk</span>
                 </div>
               )}
             </div>
@@ -203,7 +203,7 @@ export default function FinBotDesk({ onNavigateTab }) {
           {loading && (
             <div className="flex items-center gap-2 text-sky-400 text-xs font-mono py-2">
               <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-              <span>Querying FAISS vectors &amp; audited SQLite ledger...</span>
+              <span>Analyzing live market data &amp; audited calls...</span>
             </div>
           )}
           <div ref={messagesEndRef} />
@@ -267,7 +267,7 @@ export default function FinBotDesk({ onNavigateTab }) {
           </div>
           <div className="grid grid-cols-2 gap-2 font-mono">
             <div className="bg-[#06090e] border border-[#1b2434] rounded p-2">
-              <div className="text-[10px] text-slate-500">VECTORS</div>
+              <div className="text-[10px] text-slate-500">RESEARCH REPORTS</div>
               <div className="text-sm font-bold text-white">544</div>
             </div>
             <div className="bg-[#06090e] border border-[#1b2434] rounded p-2">
