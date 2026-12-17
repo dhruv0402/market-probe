@@ -404,7 +404,7 @@ export default function MarketProbeApp() {
           <b style={{ color: '#94a3b8' }}>SEBI Non-Advisory Disclosure:</b> MarketProbe is an empirical performance-auditing, primary-source verification, and quantitative simulation platform. It is <b style={{ color: '#cbd5e1' }}>not</b> a SEBI-registered Investment Adviser (IA) or Research Analyst (RA) and does not provide buy/sell recommendations.
         </span>
         <span style={{ fontFamily: 'var(--mono)', fontSize: '10.5px', color: '#475569' }}>
-          Proof Standard: Empirical Bayes + Wilson 95% CI • SHA-256 Ledger
+          Audited NSE &amp; BSE Call History • Live Market Data
         </span>
       </footer>
 

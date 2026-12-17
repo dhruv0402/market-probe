@@ -16,7 +16,7 @@ import MarkdownText from './MarkdownText.jsx';
 const QUICK_PROMPTS = [
   {
     label: 'Anant Ladha Video Transcripts',
-    category: 'YouTube RAG',
+    category: 'Creator Transcripts',
     prompt: 'What did Anant Ladha discuss in his Invest Aaj For Kal YouTube videos about TCS and swing trading?',
   },
   {
