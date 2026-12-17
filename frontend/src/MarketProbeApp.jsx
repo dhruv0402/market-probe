@@ -24,24 +24,24 @@ import './mp.css';
 
 
 const PRIMARY_TABS = [
-  { id: 'TERMINAL', label: 'Council', icon: Activity },
-  { id: 'FEED', label: 'Feed', icon: Rss },
-  { id: 'RANKINGS', label: 'Rankings', icon: Trophy },
-  { id: 'SIMULATOR', label: 'Simulator', icon: Calculator },
-  { id: 'FINBOT', label: 'FinBot', icon: Sparkles },
-  { id: 'DATASET', label: 'Dataset', icon: Database },
+  { id: 'TERMINAL', label: 'AI Stock Council', icon: Activity },
+  { id: 'FEED', label: 'Live Tips Feed', icon: Rss },
+  { id: 'RANKINGS', label: 'Top Analysts', icon: Trophy },
+  { id: 'SIMULATOR', label: 'P&L Simulator', icon: Calculator },
+  { id: 'FINBOT', label: 'FinBot Chat', icon: Sparkles },
+  { id: 'DATASET', label: 'Call Ledger', icon: Database },
 ];
 
 const MORE_TABS = [
-  { id: 'INSIDERS', label: 'Insider Cluster Radar', icon: Users },
+  { id: 'INSIDERS', label: 'Insider Activity', icon: Users },
   { id: 'STOCKS', label: 'Stocks & Sectors', icon: Layers },
-  { id: 'WATCHLIST', label: 'My Watchlist', icon: Bookmark },
-  { id: 'ALERTS', label: 'Alpha Alerts', icon: Bell },
-  { id: 'CHECKER', label: 'Fact-Check NLP', icon: CheckCircle2 },
-  { id: 'EVAL', label: 'AI Evaluation', icon: ShieldCheck },
+  { id: 'WATCHLIST', label: 'Watchlist', icon: Bookmark },
+  { id: 'ALERTS', label: 'Price Alerts', icon: Bell },
+  { id: 'CHECKER', label: 'Tip Fact-Checker', icon: CheckCircle2 },
+  { id: 'EVAL', label: 'Model Accuracy', icon: ShieldCheck },
   { id: 'BILLING', label: 'Plans & Billing', icon: CreditCard },
-  { id: 'HOW', label: 'How It Works (v1.0)', icon: BookOpen },
-  { id: 'OVERVIEW', label: 'Opening Page (v1.0)', icon: Globe },
+  { id: 'HOW', label: 'How It Works', icon: BookOpen },
+  { id: 'OVERVIEW', label: 'Home Page', icon: Globe },
 ];
 
 const TABS = [...PRIMARY_TABS, ...MORE_TABS];
@@ -334,6 +334,27 @@ export default function MarketProbeApp() {
         className="mp-main"
         style={tab === 'TERMINAL' ? { maxWidth: '100%', padding: 0, margin: 0 } : undefined}
       >
+        {!localStorage.getItem('mp_hide_guide') && tab !== 'TERMINAL' && (
+          <div style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+            padding: '10px 16px', marginBottom: 16, borderRadius: 10,
+            background: 'rgba(56, 189, 248, 0.08)', border: '1px solid rgba(56, 189, 248, 0.22)',
+            fontSize: 13, color: '#cbd5e1', flexWrap: 'wrap'
+          }}>
+            <span>
+              <strong style={{ color: '#38bdf8' }}>Quick Guide:</strong>{' '}
+              Browse audited calls in <button onClick={() => setTab('FEED')} style={{ background: 'none', border: 'none', color: '#38bdf8', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>Live Tips Feed</button>,{' '}
+              run deep multi-agent audits in <button onClick={() => setTab('TERMINAL')} style={{ background: 'none', border: 'none', color: '#38bdf8', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>AI Stock Council</button>,{' '}
+              or ask <button onClick={() => setTab('FINBOT')} style={{ background: 'none', border: 'none', color: '#38bdf8', cursor: 'pointer', textDecoration: 'underline', padding: 0 }}>FinBot Chat</button> about your portfolio &amp; today&apos;s market.
+            </span>
+            <button
+              onClick={() => { localStorage.setItem('mp_hide_guide', '1'); setTab(t => t); }}
+              style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', fontSize: 12 }}
+            >
+              Dismiss ✕
+            </button>
+          </div>
+        )}
         <Suspense fallback={<div style={{ padding: 24, opacity: 0.7 }}>Loading module...</div>}>
         {tab === 'FEED' && (
           <Feed
