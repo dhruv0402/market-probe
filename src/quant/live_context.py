@@ -132,7 +132,7 @@ def format_live_context_for_prompt(user_id: str) -> str:
     lines: List[str] = []
     if pulse["indices"]:
         idx_str = " | ".join(
-            f"{i['name']}: {i['price']} ({'+' if i['change_pct'] >= 0 else ''}{i['change_pct']}%)"
+            f"{i['name']}: {i['price']} ({'+' if i['change_pct'] > 0 else ''}{0.0 if abs(i['change_pct']) < 0.005 else i['change_pct']}%)"
             for i in pulse["indices"]
         )
         lines.append(f"Live Indian Market Indices: {idx_str}")

@@ -47,7 +47,7 @@ const QUICK_PROMPTS = [
 ];
 
 export default function FinBotDesk({ onNavigateTab }) {
-  const [totalRecs, setTotalRecs] = useState(2463);
+  const [totalRecs, setTotalRecs] = useState(2281);
   const [messages, setMessages] = useState([
     {
       role: 'assistant',

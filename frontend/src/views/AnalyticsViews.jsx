@@ -490,7 +490,7 @@ export function Simulator() {
           <div className="stats">
             <div className="card stat">
               <div className="stat-label">Final Value</div>
-              <div className="stat-val num">{inr(s.final_capital)}</div>
+              <div className="stat-val num" style={{ fontSize: 'clamp(17px, 1.5vw, 22px)' }}>{inr(s.final_capital)}</div>
               <div className="stat-foot">From initial {inr(s.initial_capital)}</div>
             </div>
             <div className="card stat">
