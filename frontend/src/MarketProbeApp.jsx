@@ -24,15 +24,15 @@ import './mp.css';
 
 
 const PRIMARY_TABS = [
-  { id: 'TERMINAL', label: 'AI Stock Council', icon: Activity },
   { id: 'FEED', label: 'Live Tips Feed', icon: Rss },
   { id: 'RANKINGS', label: 'Top Analysts', icon: Trophy },
   { id: 'SIMULATOR', label: 'P&L Simulator', icon: Calculator },
   { id: 'FINBOT', label: 'FinBot Chat', icon: Sparkles },
-  { id: 'DATASET', label: 'Call Ledger', icon: Database },
 ];
 
 const MORE_TABS = [
+  { id: 'TERMINAL', label: 'AI Stock Council', icon: Activity },
+  { id: 'DATASET', label: 'Call Ledger', icon: Database },
   { id: 'INSIDERS', label: 'Insider Activity', icon: Users },
   { id: 'STOCKS', label: 'Stocks & Sectors', icon: Layers },
   { id: 'WATCHLIST', label: 'Watchlist', icon: Bookmark },
@@ -65,7 +65,7 @@ const TOUR_STEPS = [
 export default function MarketProbeApp() {
   const [user, setUser] = useState(null);
   const [authChecking, setAuthChecking] = useState(true);
-  const [tab, setTab] = useState('TERMINAL'); // Inside workspace, default directly to 5-Agent Quant Council
+  const [tab, setTab] = useState('FEED'); // Default to Live Tips Feed for focused UX
   const [selectedAuditSetup, setSelectedAuditSetup] = useState(null);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [tour, setTour] = useState(false);
