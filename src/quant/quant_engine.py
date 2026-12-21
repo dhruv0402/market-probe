@@ -34,6 +34,17 @@ async def process_copilot_query(message: str, user_id: str = "demo-trader") -> D
 
     msg_low = message.lower().strip()
 
+    # 0. Pre-flight Prompt Injection Defense (before ANY fast-path tool executes)
+    sanitized_early = FinancialGuardrailEngine.sanitize_and_mask_pii(message)
+    is_safe_early, rejection_early = FinancialGuardrailEngine.check_input_guardrails(sanitized_early, ["ok"])
+    if not is_safe_early:
+        return {
+            "reply": rejection_early,
+            "source_node": "guardrails-reject",
+            "action_chips": [],
+            "customer_profile": profile,
+        }
+
     # 1. Deep Quant Trade Audit
     if any(w in msg_low for w in ["buy", "sell", "tgt", "target", "stoploss", "sl", "breakout"]):
         engine = get_deep_quant_copilot()
@@ -48,7 +59,8 @@ async def process_copilot_query(message: str, user_id: str = "demo-trader") -> D
             return audit_res
 
     # 2. Deterministic MPT Portfolio Optimization Fast-Path ($0 LLM cost)
-    if any(w in msg_low for w in ["mpt", "efficient frontier", "optimize portfolio", "sharpe"]):
+    import re
+    if re.search(r"\b(mpt|efficient frontier|optimize portfolio|sharpe)\b", msg_low):
         mpt = compute_efficient_frontier()
         ms = mpt.get("max_sharpe_portfolio", {})
         mv = mpt.get("min_variance_portfolio", {})
