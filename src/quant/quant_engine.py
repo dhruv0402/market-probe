@@ -80,7 +80,7 @@ async def process_copilot_query(message: str, user_id: str = "demo-trader") -> D
 
     # 3. PII Sanitization & Input Guardrails
     sanitized = FinancialGuardrailEngine.sanitize_and_mask_pii(message)
-    context_chunks = search_knowledge_base(sanitized, top_k=2)
+    context_chunks = search_knowledge_base(sanitized, top_k=2, user_id=user_id)
 
     is_safe, rejection = FinancialGuardrailEngine.check_input_guardrails(sanitized, context_chunks)
     if not is_safe:
