@@ -1687,7 +1687,24 @@ app.include_router(nextgen_intelligence_router)
 # Static Frontend Serving for Single-Container Docker / Cloud Deployment
 # -------------------------------------------------------------------------
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
+from collections import defaultdict
+
+_RATE_LIMIT_BUCKETS: Dict[str, List[float]] = defaultdict(list)
+_RATE_LIMIT_MAX_PER_MIN = int(os.environ.get("MARKETPROBE_RATE_LIMIT_RPM", "120"))
+
+@app.middleware("http")
+async def enforce_rate_limit(request, call_next):
+    path = request.url.path
+    if path.startswith("/api/") and path != "/api/health":
+        client_ip = request.client.host if request.client else "unknown"
+        now = time.time()
+        bucket = [t for t in _RATE_LIMIT_BUCKETS[client_ip] if now - t < 60.0]
+        if len(bucket) >= _RATE_LIMIT_MAX_PER_MIN:
+            return JSONResponse(status_code=429, content={"detail": "Rate limit exceeded. Please retry shortly."})
+        bucket.append(now)
+        _RATE_LIMIT_BUCKETS[client_ip] = bucket
+    return await call_next(request)
 
 FRONTEND_DIST = os.path.join(BASE_DIR, "frontend", "dist")
 if os.path.exists(FRONTEND_DIST):

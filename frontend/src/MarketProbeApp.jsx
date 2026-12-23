@@ -73,6 +73,8 @@ export default function MarketProbeApp() {
   const [feed, setFeed] = useState(null);
   const [feedErr, setFeedErr] = useState('');
   const [copilotOpen, setCopilotOpen] = useState(false);
+  const [legalModal, setLegalModal] = useState(null); // 'privacy' | 'terms' | null
+  const [cookieOk, setCookieOk] = useState(() => localStorage.getItem('mp_cookie_ok') === '1');
 
   const openInQuantCouncil = (setup) => {
     setSelectedAuditSetup({ ...setup, _ts: Date.now() });
@@ -403,10 +405,41 @@ export default function MarketProbeApp() {
         <span>
           <b style={{ color: '#94a3b8' }}>SEBI Non-Advisory Disclosure:</b> MarketProbe is an empirical performance-auditing, primary-source verification, and quantitative simulation platform. It is <b style={{ color: '#cbd5e1' }}>not</b> a SEBI-registered Investment Adviser (IA) or Research Analyst (RA) and does not provide buy/sell recommendations.
         </span>
-        <span style={{ fontFamily: 'var(--mono)', fontSize: '10.5px', color: '#475569' }}>
-          Audited NSE &amp; BSE Call History • Live Market Data
+        <span style={{ fontFamily: 'var(--mono)', fontSize: '10.5px', color: '#475569', display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <span>Audited NSE &amp; BSE Call History • Live Market Data</span>
+          <button onClick={() => setLegalModal('privacy')} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', textDecoration: 'underline', fontSize: '10.5px', padding: 0 }}>Privacy</button>
+          <button onClick={() => setLegalModal('terms')} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer', textDecoration: 'underline', fontSize: '10.5px', padding: 0 }}>Terms</button>
         </span>
       </footer>
+
+      {!cookieOk && (
+        <div style={{
+          position: 'fixed', bottom: 16, left: 16, right: 16, zIndex: 999,
+          maxWidth: 680, margin: '0 auto', padding: '12px 16px', borderRadius: 10,
+          background: '#0f172a', border: '1px solid #334155', color: '#cbd5e1',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+          fontSize: 12.5, boxShadow: '0 8px 30px rgba(0,0,0,0.45)',
+        }}>
+          <span>We use essential local storage for authentication and preferences only (no ad tracking).</span>
+          <button className="btn btn-primary btn-sm" onClick={() => { localStorage.setItem('mp_cookie_ok', '1'); setCookieOk(true); }}>
+            Accept
+          </button>
+        </div>
+      )}
+
+      {legalModal && (
+        <div className="modal-bg" onClick={() => setLegalModal(null)}>
+          <div className="card" style={{ maxWidth: 540, padding: 24 }} onClick={(e) => e.stopPropagation()}>
+            <h3 style={{ marginTop: 0 }}>{legalModal === 'privacy' ? 'Privacy Policy' : 'Terms of Use'}</h3>
+            <p style={{ color: 'var(--muted)', fontSize: 13.5, lineHeight: 1.6 }}>
+              {legalModal === 'privacy'
+                ? 'MarketProbe stores only the minimum account data required for authentication, watchlists, and saved calls. Passwords are hashed with PBKDF2-SHA256, PII/secrets are scrubbed before LLM prompts, and you can permanently delete your account via DELETE /api/auth/account.'
+                : 'MarketProbe provides empirical historical analytics, primary-source verification, and simulations for educational/research use only. It is not a SEBI-registered Investment Adviser (IA) or Research Analyst (RA) and does not provide buy/sell recommendations.'}
+            </p>
+            <button className="btn btn-ghost btn-sm" onClick={() => setLegalModal(null)}>Close</button>
+          </div>
+        </div>
+      )}
 
       {/* Global Slide-Out Floating FinBot Copilot Drawer */}
       <FinBotDrawer 
