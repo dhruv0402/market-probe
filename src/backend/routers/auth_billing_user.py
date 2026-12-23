@@ -204,6 +204,29 @@ def create_auth_billing_router(
             revoke_session(str(jti))
         return {"status": "logged_out", "revoked": bool(jti)}
 
+    @router.delete("/api/auth/account")
+    def delete_account(user: dict = Depends(require_auth)):
+        """Permanently delete the authenticated user's account and personal data."""
+        uid = user["id"]
+        email = user["email"]
+        jti = user.get("jti")
+        if jti:
+            revoke_session(str(jti))
+        import sqlite3
+        conn = sqlite3.connect(db_path)
+        try:
+            cur = conn.cursor()
+            for tbl in ("user_watchlists", "user_saved_calls", "user_alert_configs", "users"):
+                try:
+                    col = "id" if tbl == "users" else "user_id"
+                    cur.execute(f"DELETE FROM {tbl} WHERE {col} = ?", (uid,))
+                except Exception:
+                    pass
+            conn.commit()
+        finally:
+            conn.close()
+        return {"status": "deleted", "email": email}
+
     @router.post("/api/auth/oauth")
     def oauth_login(req: OAuthRequest):
         raise HTTPException(
