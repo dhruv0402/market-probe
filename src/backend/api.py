@@ -24,6 +24,7 @@ import hashlib
 from typing import Optional, List, Dict, Any
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, Field
 import pickle
 import numpy as np
@@ -94,6 +95,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.add_middleware(MetricsMiddleware)
+app.add_middleware(GZipMiddleware, minimum_size=500)
 
 ner_engine = PrecisionFinancialNER()
 
