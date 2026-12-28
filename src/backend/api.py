@@ -1694,6 +1694,19 @@ _RATE_LIMIT_BUCKETS: Dict[str, List[float]] = defaultdict(list)
 _RATE_LIMIT_MAX_PER_MIN = int(os.environ.get("MARKETPROBE_RATE_LIMIT_RPM", "120"))
 
 @app.middleware("http")
+async def add_security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self' 'unsafe-inline'; connect-src 'self' https: wss:;",
+    )
+    return response
+
+@app.middleware("http")
 async def enforce_rate_limit(request, call_next):
     path = request.url.path
     if path.startswith("/api/") and path != "/api/health":
